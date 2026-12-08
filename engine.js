@@ -49,14 +49,50 @@ const METHOD_LABELS = {
     'Non richiesto': 'Non richiesto'
 };
 
-const cloneInterchangeability = {
-    '22C3': { alternative: 'SP263', concordance: '>90%', tumors: ['nsclc','hnscc','uc','gastric','tnbc','cervical','escc'], note: 'SP263 nativo TPS; se preferisci IC usa SP142' },
-    '28-8': { alternative: 'SP263', concordance: '>90%', tumors: ['nsclc','hnscc','uc','melanoma'] }
+// Intercambiabilità analitica per SEDE (letture PubMed dell'08/12/2026, solo abstract).
+// stato: 'supportata' = studi concordanti (spesso piccoli); 'non_stabilita' = discordanti, contrari o non reperiti.
+// SP142 non è intercambiabile.
+const REF = {
+    hirsch:   'Hirsch 2017, J Thorac Oncol, doi:10.1016/j.jtho.2016.11.2228',
+    tsao:     'Tsao 2018, J Thorac Oncol, doi:10.1016/j.jtho.2018.05.013',
+    cerbelli: 'Cerbelli 2022, Histopathology, doi:10.1111/his.14562',
+    guerini:  'Guerini Rocco 2022, Diagnostics, doi:10.3390/diagnostics12020477',
+    jeong:    'Jeong 2024, Pathology, doi:10.1016/j.pathol.2024.06.006',
+    girolami: 'Girolami 2021, J Oral Pathol Med, doi:10.1111/jop.13220',
+    munari:   'Munari 2022, Front Immunol, doi:10.3389/fimmu.2022.954910',
+    wang:     'Wang 2024, J Cancer Res Clin Oncol, doi:10.1007/s00432-023-05595-0',
+    klempner: 'Klempner 2024, JCO Precis Oncol, doi:10.1200/PO.24.00230',
+    kim:      'Kim 2021, Pathology, doi:10.1016/j.pathol.2020.10.015',
+    lee:      'Lee 2026, Gastric Cancer, doi:10.1007/s10120-026-01814-y',
+    noske:    'Noske 2021, Breast, doi:10.1016/j.breast.2021.11.003',
+    darmon:   'Darmon-Novello 2022, Histopathology, doi:10.1111/his.14651'
 };
+const ok = (testo, ...fonti) => ({ stato: 'supportata', testo, fonti: fonti.map(f => REF[f]) });
+const no = (testo, ...fonti) => ({ stato: 'non_stabilita', testo, fonti: fonti.map(f => REF[f]) });
+const NSCLC_BLUEPRINT = 'Colorazione delle cellule tumorali (TPS) molto simile tra 22C3, 28-8 e SP263 (studi Blueprint, carcinoma polmonare); con cutoff diversi alcuni casi cambiano classe.';
+
+const cloneInterchangeability = {
+    '22C3': { alternative: 'SP263', note: 'SP142 non è intercambiabile', evidenze: {
+        nsclc:    ok(NSCLC_BLUEPRINT, 'hirsch', 'tsao'),
+        hnscc:    ok('Buona concordanza con CPS in studi di piccole dimensioni; una revisione del 2021 la giudicava non ancora conclusiva.', 'cerbelli', 'guerini', 'jeong', 'girolami'),
+        uc:       ok('Concordanza complessiva 89,6% con CPS in un singolo studio su tissue microarray.', 'munari'),
+        escc:     ok('Concordanza complessiva 89,6% con CPS in un singolo studio di 50 casi; SP263 non identifica tutti i positivi con 22C3.', 'wang'),
+        gastric:  no('Studi discordanti: concordanza da moderata a quasi perfetta in uno, saggi non intercambiabili in un altro, discordanze non trascurabili nel più recente.', 'klempner', 'kim', 'lee'),
+        tnbc:     no('In 104 TNBC l\'accordo di SP263 con gli altri saggi (22C3 compreso) era sostanzialmente inferiore.', 'noske'),
+        cervical: no('Studio di confronto 22C3/SP263 non reperito al 08/12/2026.')
+    } },
+    '28-8': { alternative: 'SP263', note: 'SP142 non è intercambiabile', evidenze: {
+        nsclc:    ok(NSCLC_BLUEPRINT, 'hirsch', 'tsao'),
+        hnscc:    ok('Buona concordanza tra 28-8, 22C3 e SP263 (CPS e TPS) in un singolo studio.', 'jeong'),
+        uc:       no('Studio di confronto 28-8/SP263 non reperito al 08/12/2026.'),
+        melanoma: ok('Concordanza alta tra i saggi (SP142 escluso) in uno studio multicentrico di 40 casi.', 'darmon')
+    } }
+};
+Object.values(cloneInterchangeability).forEach(c => { c.tumors = Object.keys(c.evidenze); });
 
 // ============================
 // DATABASE v3.5.0 — verifica puntuale più recente 27/08/2026 (vedi log versioni nel disclaimer)
-// TNBC pembrolizumab: chiarito SP263 (TPS) vs SP142 (IC) come alternative a 22C3
+// TNBC pembrolizumab: SP142 non è alternativa a 22C3; intercambiabilità di SP263 non stabilita
 // Fonte: EPAR EMA (preferenziale), FDA, NCCN/ESMO (supportivi)
 // ============================
 const clinicalDatabase = {
@@ -586,7 +622,7 @@ const clinicalDatabase = {
                         cutoff: 10, 
                         notes: 'CPS >=10; malattia localmente avanzata o metastatica', 
                         trial: 'KEYNOTE-355',
-                        guidelineNote: 'Standard EMA: CPS con 22C3. Nel tuo lab, se non hai 22C3, hai due alternative Ventana: SP263 (TPS, ~90% concordanza vs CPS) oppure SP142 (IC, metodo nativo). Scegli quale usare di routine in base a quello che l\'oncologo preferisce (TPS vs IC).'
+                        guidelineNote: 'Standard EMA: CPS con 22C3, non disponibile in sede. Intercambiabilità di SP263 con 22C3 non stabilita nel TNBC: preferire l\'invio esterno del 22C3. Se l\'oncologo chiede SP263, documentarlo nel referto. SP142 non è intercambiabile.'
                     },
                     'neoadjuvant': { name: 'Neoadiuvante + chemio', method: 'Non richiesto', cutoff: 0, notes: 'PD-L1 agnostico; alto rischio', trial: 'KEYNOTE-522' }
                 }
@@ -928,7 +964,7 @@ function checkInterchangeability(cloneStr, tumor) {
     const info = cloneInterchangeability[name];
     if (!info.alternative || !info.tumors.includes(tumor)) return null;
     if (!labConfig.inHouseClones.includes(info.alternative)) return null;
-    return { originalClone: name, alternativeClone: info.alternative, concordance: info.concordance };
+    return { originalClone: name, alternativeClone: info.alternative, ...info.evidenze[tumor] };
 }
 
 const API = { labConfig, METHOD_LABELS, cloneInterchangeability, clinicalDatabase,

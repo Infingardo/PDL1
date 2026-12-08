@@ -119,6 +119,17 @@ section('intercambiabilità dei cloni');
     info.tumors.forEach(t =>
       check(`${clone}: il tumore "${t}" esiste nel database`, !!clinicalDatabase[t]));
   });
+  // evidenza per sede: SPEC = letture PubMed dell'08/12/2026
+  const stato = (c, t) => (checkInterchangeability(c, t) || {}).stato;
+  eq('22C3 supportata: nsclc, hnscc, uc, escc', ['nsclc','hnscc','uc','escc'].map(t => stato('22C3', t)).join(), 'supportata,supportata,supportata,supportata');
+  eq('22C3 non stabilita: gastric, tnbc, cervical', ['gastric','tnbc','cervical'].map(t => stato('22C3', t)).join(), 'non_stabilita,non_stabilita,non_stabilita');
+  eq('28-8: nsclc, hnscc, uc, melanoma', ['nsclc','hnscc','uc','melanoma'].map(t => stato('28-8', t)).join(), 'supportata,supportata,non_stabilita,supportata');
+  Object.entries(cloneInterchangeability).forEach(([clone, info]) => Object.entries(info.evidenze).forEach(([t, ev]) => {
+    check(`${clone}/${t}: Blueprint citato solo per il polmone`, t === 'nsclc' || !/Hirsch|Tsao|Blueprint/.test(ev.testo + ev.fonti.join()));
+    check(`${clone}/${t}: se supportata ha una fonte con doi`, ev.stato !== 'supportata' || (ev.fonti.length > 0 && ev.fonti.every(f => /doi:10\./.test(f))));
+  }));
+  const note = JSON.stringify(clinicalDatabase) + JSON.stringify(cloneInterchangeability);
+  check('nessuna nota propone SP142 come alternativa', !/usa SP142|oppure SP142/.test(note));
   // il TAP non è intercambiabile: è una misura diversa, non un altro clone
   const tap = TUTTE.filter(x => x.ind.method === 'TAP');
   check('esistono indicazioni con metodo TAP', tap.length >= 2, String(tap.length));
@@ -339,6 +350,38 @@ section('governance: una sola data di verifica');
   eq('le due forme della data coincidono',
     LAST_VERIFIED_ISO.split('-').reverse().join('/'), LAST_VERIFIED_IT);
   check('la pagina usa la costante', html.includes('LAST_VERIFIED_IT'));
+}
+
+section('clone alternativo: pagina e nota tecnica');
+{
+  const { JSDOM } = require('jsdom');
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const eng  = fs.readFileSync(new URL('../engine.js',  import.meta.url), 'utf8');
+  const prova = (tumor, drug, line) => {
+    const dom = new JSDOM(html.replace(/<script src="engine\.js[^>]*><\/script>/, () => `<script>${eng}</script>`),
+      { runScripts: 'dangerously' });
+    const w = dom.window, d = w.document, avvisi = [];
+    w.alert = m => avvisi.push(m); w.HTMLElement.prototype.scrollIntoView = () => {};
+    w.populateTumors();   // DOMContentLoaded è asincrono: qui il test è sincrono
+    const scegli = (id, v) => { const el = d.getElementById(id); el.value = v; el.dispatchEvent(new w.Event('change')); };
+    scegli('tumor', tumor); scegli('drug', drug); scegli('line', line);
+    const scelto = () => d.querySelector('input[name="clone-choice"]:checked')?.value;
+    const iniziale = scelto();
+    d.querySelector('input[name="clone-choice"][value="alternative"]').checked = true;
+    d.querySelectorAll('input[type="number"]').forEach(i => { if (/^score/.test(i.id)) i.value = '20'; });
+    d.querySelectorAll('select').forEach(s => { if (!['tumor','drug','line'].includes(s.id) && !s.value && s.options.length > 1) s.value = s.options[1].value; });
+    d.querySelectorAll('input[type="checkbox"][id^="ctx"]').forEach(c => { c.checked = true; });
+    w.generateReport();
+    return { iniziale, testo: d.getElementById('referto-container').textContent, avvisi };
+  };
+  const t = prova('tnbc', 'pembrolizumab', 'first-combo');
+  eq('TNBC: invio esterno preselezionato', t.iniziale, 'service');
+  check('TNBC con SP263: nota tecnica dichiara intercambiabilità non stabilita, cita Noske, non i Blueprint',
+    /INTERCAMBIABILITA' NON STABILITA IN QUESTA SEDE\n22C3 vs SP263/.test(t.testo) && /Noske 2021/.test(t.testo) && !/Hirsch FR|Tsao 2018/.test(t.testo), t.avvisi.join(' | '));
+  const n = prova('nsclc', 'pembrolizumab', 'first-mono');
+  eq('NSCLC: SP263 preselezionato', n.iniziale, 'alternative');
+  check('NSCLC: nota tecnica con i Blueprint e senza avviso di non stabilita',
+    /Riferimenti:\n  Hirsch 2017/.test(n.testo) && !/NON STABILITA IN QUESTA SEDE\n22C3/.test(n.testo), n.avvisi.join(' | '));
 }
 
 console.log(`\n${fail === 0 ? 'OK' : 'FALLITO'} — ${pass} pass, ${fail} fail`);
