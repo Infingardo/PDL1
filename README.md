@@ -47,16 +47,16 @@ Preconfigurato per **ASST Fatebenefratelli-Sacco — Anatomia Patologica**.
 
 ### Intercambiabilità cloni
 
-Basata sui **Blueprint PD-L1 IHC Comparison Studies**:
-- Hirsch FR et al. *J Thorac Oncol.* 2017;12(2):208–222
-- Tsao MS et al. *J Thorac Oncol.* 2018;13(9):1302–1311
+Valutata **per sede** (letture PubMed dell'08/12/2026, solo abstract, ricerca non sistematica). I riferimenti per voce sono in `engine.js` (`cloneInterchangeability`) e nella nota tecnica del referto.
 
-| Clone richiesto | Alternativa in-house | Concordanza analitica | Tumori validati |
-|----------------|---------------------|----------------------|-----------------|
-| 22C3 (Dako) | SP263 (Ventana) | >90% | NSCLC, HNSCC, uroteliale, gastrico, TNBC, cervicale, esofageo sq. |
-| 28-8 (Dako) | SP263 (Ventana) | >90% | NSCLC, HNSCC, uroteliale, melanoma |
+| Clone richiesto → SP263 | Supportata | Limitata (un solo studio) | Non stabilita |
+|---|---|---|---|
+| 22C3 (Dako) | NSCLC (studi Blueprint); HNSCC (studi piccoli) | uroteliale, esofageo sq. | gastrico (studi discordanti), TNBC (studio contrario), cervicale (studio non reperito) |
+| 28-8 (Dako) | NSCLC (studi Blueprint); HNSCC (un solo studio) | melanoma | uroteliale (studio non reperito) |
 
-> **Nota critica.** Concordanza analitica >90% non equivale a intercambiabilità regolatoria formale, né a equivalenza clinico-decisionale in ogni contesto. La variabilità è potenzialmente rilevante vicino ai valori di cutoff. L'utilizzo di clone alternativo va documentato nel referto (sezione B).
+Gli studi Blueprint (Hirsch 2017, Tsao 2018) riguardano solo il carcinoma polmonare. SP263 è preselezionato solo dove è «supportata»; altrove è preselezionato l'invio esterno, SP263 resta selezionabile e il referto lo dichiara.
+
+> **Nota critica.** La concordanza analitica non equivale a intercambiabilità regolatoria formale, né a equivalenza clinico-decisionale. La variabilità è potenzialmente rilevante vicino ai valori di cutoff. L'utilizzo di clone alternativo va documentato nel referto (sezione B).
 
 SP142 **non è intercambiabile** (concordanza 73–76%, kappa 0.39–0.55; sensibilità TC −16% rispetto ad altri cloni).
 
