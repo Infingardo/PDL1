@@ -50,7 +50,8 @@ const METHOD_LABELS = {
 };
 
 // Intercambiabilità analitica per SEDE (letture PubMed dell'08/12/2026, solo abstract).
-// stato: 'supportata' = studi concordanti (spesso piccoli); 'non_stabilita' = discordanti, contrari o non reperiti.
+// stato: 'supportata' = polmone e testa-collo; 'limitata' = un solo studio favorevole; 'non_stabilita' = discordanti,
+// contrari o non reperiti. Solo 'supportata' preseleziona SP263 (regola di Filippo, 08/12/2026).
 // SP142 non è intercambiabile.
 const REF = {
     hirsch:   'Hirsch 2017, J Thorac Oncol, doi:10.1016/j.jtho.2016.11.2228',
@@ -68,6 +69,7 @@ const REF = {
     darmon:   'Darmon-Novello 2022, Histopathology, doi:10.1111/his.14651'
 };
 const ok = (testo, ...fonti) => ({ stato: 'supportata', testo, fonti: fonti.map(f => REF[f]) });
+const un = (testo, ...fonti) => ({ stato: 'limitata', testo, fonti: fonti.map(f => REF[f]) });
 const no = (testo, ...fonti) => ({ stato: 'non_stabilita', testo, fonti: fonti.map(f => REF[f]) });
 const NSCLC_BLUEPRINT = 'Colorazione delle cellule tumorali (TPS) molto simile tra 22C3, 28-8 e SP263 (studi Blueprint, carcinoma polmonare); con cutoff diversi alcuni casi cambiano classe.';
 
@@ -75,8 +77,8 @@ const cloneInterchangeability = {
     '22C3': { alternative: 'SP263', note: 'SP142 non è intercambiabile', evidenze: {
         nsclc:    ok(NSCLC_BLUEPRINT, 'hirsch', 'tsao'),
         hnscc:    ok('Buona concordanza con CPS in studi di piccole dimensioni; una revisione del 2021 la giudicava non ancora conclusiva.', 'cerbelli', 'guerini', 'jeong', 'girolami'),
-        uc:       ok('Concordanza complessiva 89,6% con CPS in un singolo studio su tissue microarray.', 'munari'),
-        escc:     ok('Concordanza complessiva 89,6% con CPS in un singolo studio di 50 casi; SP263 non identifica tutti i positivi con 22C3.', 'wang'),
+        uc:       un('Concordanza complessiva 89,6% con CPS in un singolo studio su tissue microarray.', 'munari'),
+        escc:     un('Concordanza complessiva 89,6% con CPS in un singolo studio di 50 casi; SP263 non identifica tutti i positivi con 22C3.', 'wang'),
         gastric:  no('Studi discordanti: concordanza da moderata a quasi perfetta in uno, saggi non intercambiabili in un altro, discordanze non trascurabili nel più recente.', 'klempner', 'kim', 'lee'),
         tnbc:     no('In 104 TNBC l\'accordo di SP263 con gli altri saggi (22C3 compreso) era sostanzialmente inferiore.', 'noske'),
         cervical: no('Studio di confronto 22C3/SP263 non reperito al 08/12/2026.')
@@ -85,7 +87,7 @@ const cloneInterchangeability = {
         nsclc:    ok(NSCLC_BLUEPRINT, 'hirsch', 'tsao'),
         hnscc:    ok('Buona concordanza tra 28-8, 22C3 e SP263 (CPS e TPS) in un singolo studio.', 'jeong'),
         uc:       no('Studio di confronto 28-8/SP263 non reperito al 08/12/2026.'),
-        melanoma: ok('Concordanza alta tra i saggi (SP142 escluso) in uno studio multicentrico di 40 casi.', 'darmon')
+        melanoma: un('Concordanza alta tra i saggi (SP142 escluso) in uno studio multicentrico di 40 casi.', 'darmon')
     } }
 };
 Object.values(cloneInterchangeability).forEach(c => { c.tumors = Object.keys(c.evidenze); });

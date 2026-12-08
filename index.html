@@ -301,7 +301,7 @@ function showCloneAndMethod() {
                 <label style="display:flex;align-items:flex-start;margin-bottom:12px;cursor:pointer;">
                     <input type="radio" name="clone-choice" value="alternative" ${interchange.stato === 'supportata' ? 'checked' : ''} style="margin:4px 10px 0 0;">
                     <span><strong>&#x2713; CLONE ALTERNATIVO IN-HOUSE: ${interchange.alternativeClone} (Ventana)</strong><br>
-                    ${interchange.stato === 'supportata' ? '' : '<strong style="color:#c53030;">INTERCAMBIABILITA\' NON STABILITA IN QUESTA SEDE</strong><br>'}<small style="color:#92400e;">${interchange.originalClone} vs ${interchange.alternativeClone}: ${interchange.testo}<br>
+                    ${interchange.stato === 'supportata' ? '' : `<strong style="color:#c53030;">${interchange.stato === 'limitata' ? "EVIDENZA LIMITATA A UN SOLO STUDIO IN QUESTA SEDE" : "INTERCAMBIABILITA' NON STABILITA IN QUESTA SEDE"}</strong><br>`}<small style="color:#92400e;">${interchange.originalClone} vs ${interchange.alternativeClone}: ${interchange.testo}<br>
                     <em>&#x26A0; ${interchange.alternativeClone} NON e' il companion diagnostic del trial. Concordanza analitica non equivale a intercambiabilita' regolatoria formale, ne' a equivalenza clinico-decisionale vicino ai cutoff.</em></small></span>
                 </label>
                 <label style="display:flex;align-items:flex-start;cursor:pointer;">
@@ -598,7 +598,8 @@ function generateReport() {
             sB  = `NOTA TECNICA - CLONE ALTERNATIVO\n${'='.repeat(40)}\n`;
             sB += `Companion diagnostic del trial: ${interchange.originalClone}\n`;
             sB += `Clone utilizzato: ${interchange.alternativeClone} (Ventana) - su indicazione dell'oncologo curante\n\n`;
-            if (interchange.stato !== 'supportata') sB += `INTERCAMBIABILITA' NON STABILITA IN QUESTA SEDE\n`;
+            if (interchange.stato === 'limitata') sB += `EVIDENZA LIMITATA A UN SOLO STUDIO IN QUESTA SEDE\n`;
+            if (interchange.stato === 'non_stabilita') sB += `INTERCAMBIABILITA' NON STABILITA IN QUESTA SEDE\n`;
             sB += `${interchange.originalClone} vs ${interchange.alternativeClone}: ${interchange.testo}\n`;
             if (interchange.fonti.length) sB += `Riferimenti:\n${interchange.fonti.map(f => `  ${f}`).join('\n')}\n`;
             sB += `\n`;

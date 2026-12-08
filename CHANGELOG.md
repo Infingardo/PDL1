@@ -5,7 +5,7 @@ Le note delle versioni precedenti alla 3.5.0 stanno in `CHANGELOG_v3.4.7.md` e `
 ## 08/12/2026 — Intercambiabilità dei cloni per sede
 
 - Tolta la concordanza unica «>90%» attribuita ai Blueprint per tutte le sedi: i due studi riguardano solo il polmone.
-- Evidenza per clone e sede (a video e in sezione B); gastrico, TNBC, cervicale (22C3) e uroteliale (28-8): «non stabilita», invio esterno preselezionato.
+- Evidenza per clone e sede (a video e in sezione B); gastrico, TNBC, cervicale (22C3) e uroteliale (28-8): «non stabilita»; uroteliale (22C3), esofago e melanoma: «limitata». SP263 preselezionato solo in polmone e testa-collo.
 - TNBC pembrolizumab: SP142 non è più proposto come alternativa a 22C3.
 
 ## Non rilasciato — correzioni NSCLC (3 ottobre 2026)

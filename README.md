@@ -49,12 +49,12 @@ Preconfigurato per **ASST Fatebenefratelli-Sacco — Anatomia Patologica**.
 
 Valutata **per sede** (letture PubMed dell'08/12/2026, solo abstract, ricerca non sistematica). I riferimenti per voce sono in `engine.js` (`cloneInterchangeability`) e nella nota tecnica del referto.
 
-| Clone richiesto → SP263 | Supportata | Non stabilita |
-|---|---|---|
-| 22C3 (Dako) | NSCLC (studi Blueprint); HNSCC, uroteliale, esofageo sq. (studi piccoli) | gastrico (studi discordanti), TNBC (studio contrario), cervicale (studio non reperito) |
-| 28-8 (Dako) | NSCLC (studi Blueprint); HNSCC, melanoma (singoli studi) | uroteliale (studio non reperito) |
+| Clone richiesto → SP263 | Supportata | Limitata (un solo studio) | Non stabilita |
+|---|---|---|---|
+| 22C3 (Dako) | NSCLC (studi Blueprint); HNSCC (studi piccoli) | uroteliale, esofageo sq. | gastrico (studi discordanti), TNBC (studio contrario), cervicale (studio non reperito) |
+| 28-8 (Dako) | NSCLC (studi Blueprint); HNSCC (un solo studio) | melanoma | uroteliale (studio non reperito) |
 
-Gli studi Blueprint (Hirsch 2017, Tsao 2018) riguardano solo il carcinoma polmonare. Dove l'intercambiabilità non è stabilita lo strumento preseleziona l'invio esterno; SP263 resta selezionabile e il referto lo dichiara.
+Gli studi Blueprint (Hirsch 2017, Tsao 2018) riguardano solo il carcinoma polmonare. SP263 è preselezionato solo dove è «supportata»; altrove è preselezionato l'invio esterno, SP263 resta selezionabile e il referto lo dichiara.
 
 > **Nota critica.** La concordanza analitica non equivale a intercambiabilità regolatoria formale, né a equivalenza clinico-decisionale. La variabilità è potenzialmente rilevante vicino ai valori di cutoff. L'utilizzo di clone alternativo va documentato nel referto (sezione B).
 

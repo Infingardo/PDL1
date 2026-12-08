@@ -121,12 +121,12 @@ section('intercambiabilità dei cloni');
   });
   // evidenza per sede: SPEC = letture PubMed dell'08/12/2026
   const stato = (c, t) => (checkInterchangeability(c, t) || {}).stato;
-  eq('22C3 supportata: nsclc, hnscc, uc, escc', ['nsclc','hnscc','uc','escc'].map(t => stato('22C3', t)).join(), 'supportata,supportata,supportata,supportata');
+  eq('22C3: nsclc e hnscc supportata; uc ed escc limitata', ['nsclc','hnscc','uc','escc'].map(t => stato('22C3', t)).join(), 'supportata,supportata,limitata,limitata');
   eq('22C3 non stabilita: gastric, tnbc, cervical', ['gastric','tnbc','cervical'].map(t => stato('22C3', t)).join(), 'non_stabilita,non_stabilita,non_stabilita');
-  eq('28-8: nsclc, hnscc, uc, melanoma', ['nsclc','hnscc','uc','melanoma'].map(t => stato('28-8', t)).join(), 'supportata,supportata,non_stabilita,supportata');
+  eq('28-8: nsclc, hnscc, uc, melanoma', ['nsclc','hnscc','uc','melanoma'].map(t => stato('28-8', t)).join(), 'supportata,supportata,non_stabilita,limitata');
   Object.entries(cloneInterchangeability).forEach(([clone, info]) => Object.entries(info.evidenze).forEach(([t, ev]) => {
     check(`${clone}/${t}: Blueprint citato solo per il polmone`, t === 'nsclc' || !/Hirsch|Tsao|Blueprint/.test(ev.testo + ev.fonti.join()));
-    check(`${clone}/${t}: se supportata ha una fonte con doi`, ev.stato !== 'supportata' || (ev.fonti.length > 0 && ev.fonti.every(f => /doi:10\./.test(f))));
+    check(`${clone}/${t}: se supportata ha una fonte con doi`, ev.stato === 'non_stabilita' || (ev.fonti.length > 0 && ev.fonti.every(f => /doi:10\./.test(f))));
   }));
   const note = JSON.stringify(clinicalDatabase) + JSON.stringify(cloneInterchangeability);
   check('nessuna nota propone SP142 come alternativa', !/usa SP142|oppure SP142/.test(note));
@@ -378,6 +378,9 @@ section('clone alternativo: pagina e nota tecnica');
   eq('TNBC: invio esterno preselezionato', t.iniziale, 'service');
   check('TNBC con SP263: nota tecnica dichiara intercambiabilità non stabilita, cita Noske, non i Blueprint',
     /INTERCAMBIABILITA' NON STABILITA IN QUESTA SEDE\n22C3 vs SP263/.test(t.testo) && /Noske 2021/.test(t.testo) && !/Hirsch FR|Tsao 2018/.test(t.testo), t.avvisi.join(' | '));
+  const u = prova('escc', Object.keys(clinicalDatabase.escc.drugs).find(k => /22C3/.test(clinicalDatabase.escc.drugs[k].clone)), 'first-combo');
+  eq('esofago (studio singolo): invio esterno preselezionato', u.iniziale, 'service');
+  check('esofago con SP263: la nota tecnica dichiara evidenza limitata', /EVIDENZA LIMITATA A UN SOLO STUDIO IN QUESTA SEDE\n22C3 vs SP263/.test(u.testo), u.avvisi.join(' | '));
   const n = prova('nsclc', 'pembrolizumab', 'first-mono');
   eq('NSCLC: SP263 preselezionato', n.iniziale, 'alternative');
   check('NSCLC: nota tecnica con i Blueprint e senza avviso di non stabilita',
