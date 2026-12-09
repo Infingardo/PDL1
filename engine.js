@@ -49,9 +49,16 @@ const METHOD_LABELS = {
     'Non richiesto': 'Non richiesto'
 };
 
+// `tumors`: tumori per cui lo strumento propone l'alternativa in-house.
+// `blueprintTumors`: il sottoinsieme in cui la concordanza analitica e' documentata dai
+// Blueprint PD-L1 IHC Comparison Studies (Hirsch 2017, Tsao 2018). Quegli studi sono
+// sul polmone e misurano il TPS sulle cellule tumorali: non coprono il CPS ne' gli altri
+// tumori. Per gli altri tumori in `tumors` l'alternativa resta disponibile ma e' marcata
+// "non_validata": nessuna concordanza citata, non preselezionata, richiede validazione
+// interna documentata.
 const cloneInterchangeability = {
-    '22C3': { alternative: 'SP263', concordance: '>90%', tumors: ['nsclc','hnscc','uc','gastric','tnbc','cervical','escc'], note: 'SP263 nativo TPS; se preferisci IC usa SP142' },
-    '28-8': { alternative: 'SP263', concordance: '>90%', tumors: ['nsclc','hnscc','uc','melanoma'] }
+    '22C3': { alternative: 'SP263', concordance: '>90%', tumors: ['nsclc','hnscc','uc','gastric','tnbc','cervical','escc'], blueprintTumors: ['nsclc'], note: 'SP263 nativo TPS; se preferisci IC usa SP142' },
+    '28-8': { alternative: 'SP263', concordance: '>90%', tumors: ['nsclc','hnscc','uc','melanoma'], blueprintTumors: ['nsclc'] }
 };
 
 // ============================
@@ -586,7 +593,7 @@ const clinicalDatabase = {
                         cutoff: 10, 
                         notes: 'CPS >=10; malattia localmente avanzata o metastatica', 
                         trial: 'KEYNOTE-355',
-                        guidelineNote: 'Standard EMA: CPS con 22C3. Nel tuo lab, se non hai 22C3, hai due alternative Ventana: SP263 (TPS, ~90% concordanza vs CPS) oppure SP142 (IC, metodo nativo). Scegli quale usare di routine in base a quello che l\'oncologo preferisce (TPS vs IC).'
+                        guidelineNote: 'Standard EMA: CPS con 22C3. Nel tuo lab, se non hai 22C3, hai due alternative Ventana: SP263 (TPS: punteggio diverso dal CPS, non validato come sostituto) oppure SP142 (IC, metodo nativo). Scegli quale usare di routine in base a quello che l\'oncologo preferisce (TPS vs IC).'
                     },
                     'neoadjuvant': { name: 'Neoadiuvante + chemio', method: 'Non richiesto', cutoff: 0, notes: 'PD-L1 agnostico; alto rischio', trial: 'KEYNOTE-522' }
                 }
@@ -928,7 +935,10 @@ function checkInterchangeability(cloneStr, tumor) {
     const info = cloneInterchangeability[name];
     if (!info.alternative || !info.tumors.includes(tumor)) return null;
     if (!labConfig.inHouseClones.includes(info.alternative)) return null;
-    return { originalClone: name, alternativeClone: info.alternative, concordance: info.concordance };
+    const documentata = (info.blueprintTumors || []).includes(tumor);
+    return { originalClone: name, alternativeClone: info.alternative,
+             concordance: documentata ? info.concordance : null,
+             evidence: documentata ? 'blueprint' : 'non_validata' };
 }
 
 const API = { labConfig, METHOD_LABELS, cloneInterchangeability, clinicalDatabase,

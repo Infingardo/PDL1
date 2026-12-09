@@ -47,16 +47,22 @@ Preconfigurato per **ASST Fatebenefratelli-Sacco — Anatomia Patologica**.
 
 ### Intercambiabilità cloni
 
-Basata sui **Blueprint PD-L1 IHC Comparison Studies**:
+La concordanza analitica documentata viene dai **Blueprint PD-L1 IHC Comparison Studies**:
 - Hirsch FR et al. *J Thorac Oncol.* 2017;12(2):208–222
 - Tsao MS et al. *J Thorac Oncol.* 2018;13(9):1302–1311
 
-| Clone richiesto | Alternativa in-house | Concordanza analitica | Tumori validati |
-|----------------|---------------------|----------------------|-----------------|
-| 22C3 (Dako) | SP263 (Ventana) | >90% | NSCLC, HNSCC, uroteliale, gastrico, TNBC, cervicale, esofageo sq. |
-| 28-8 (Dako) | SP263 (Ventana) | >90% | NSCLC, HNSCC, uroteliale, melanoma |
+Quegli studi riguardano il **polmone** e il **TPS** sulle cellule tumorali: **non coprono il CPS né gli altri tumori**.
+Lo strumento distingue quindi due livelli (`evidence` in `checkInterchangeability`):
 
-> **Nota critica.** Concordanza analitica >90% non equivale a intercambiabilità regolatoria formale, né a equivalenza clinico-decisionale in ogni contesto. La variabilità è potenzialmente rilevante vicino ai valori di cutoff. L'utilizzo di clone alternativo va documentato nel referto (sezione B).
+| Clone richiesto | Alternativa in-house | Concordanza documentata (Blueprint, TPS) | Alternativa non validata (richiede validazione interna documentata) |
+|----------------|---------------------|-------------------------------------------|---------------------------------------------------------------------|
+| 22C3 (Dako) | SP263 (Ventana) | NSCLC, >90% | HNSCC, uroteliale, gastrico, TNBC, cervicale, esofageo sq. |
+| 28-8 (Dako) | SP263 (Ventana) | NSCLC, >90% | HNSCC, uroteliale, melanoma |
+
+Nei tumori «non validati» l'alternativa SP263 **non è preselezionata**, non cita nessuna concordanza e il referto
+(sezione B) riporta «NON validato» con il campo `[DA COMPILARE]` per il riferimento alla validazione interna.
+
+> **Nota critica.** Anche dove la concordanza analitica è documentata (>90%, NSCLC) non equivale a intercambiabilità regolatoria formale, né a equivalenza clinico-decisionale in ogni contesto. La variabilità è potenzialmente rilevante vicino ai valori di cutoff. L'utilizzo di clone alternativo va documentato nel referto (sezione B).
 
 SP142 **non è intercambiabile** (concordanza 73–76%, kappa 0.39–0.55; sensibilità TC −16% rispetto ad altri cloni).
 
@@ -153,7 +159,7 @@ Tumore → Farmaco → Linea di trattamento. Ogni step filtra le opzioni success
 ### 2. Verifica clone
 Il tool classifica automaticamente:
 - **In-house** → procedere
-- **Alternativa in-house** → warning con concordanza e limiti; scelta esplicita richiesta
+- **Alternativa in-house** → warning con concordanza e limiti (solo NSCLC); negli altri tumori stato «NON validata», service preselezionato; scelta esplicita richiesta
 - **Service esterno obbligatorio** → nessuna alternativa validata disponibile
 
 ### 3. Contesto clinico (quando presente)
@@ -179,7 +185,7 @@ Il referto è diviso in tre blocchi separati e copiabili indipendentemente:
 | Blocco | Contenuto | Destinazione |
 |--------|-----------|--------------|
 | **A — Referto Clinico** | Clone, metodo, risultato, cutoff, interpretazione tecnica, nota competenza oncologo | Cartella clinica / LIS |
-| **B — Nota Tecnica Clone** | Solo se clone alternativo: companion diagnostic originario, concordanza, limiti, riferimenti Blueprint | Documentazione interna |
+| **B — Nota Tecnica Clone** | Solo se clone alternativo: companion diagnostic originario, concordanza e riferimenti Blueprint (solo NSCLC; altrimenti stato «NON validato» e campo `[DA COMPILARE]`), limiti | Documentazione interna |
 | **C — Note Clinico-Regolatorie** | Trial, evidenza, stato regolatorio, note guideline, contesto clinico verificato | Uso interno |
 
 **Linguaggio di output deliberato.** Il referto usa "risultato superiore/inferiore al cutoff" e non "paziente eleggibile/non eleggibile". L'eleggibilità terapeutica dipende da fattori che esulano dalla IHC.

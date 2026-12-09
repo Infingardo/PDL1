@@ -294,18 +294,26 @@ function showCloneAndMethod() {
             ℹ️ Se clone SP263 in-house è utilizzato: verificare che la validazione interna copra esplicitamente questa indicazione e metodica.
             </p></div>`;
     } else if (avail === 'service' && interchange) {
+        // Concordanza documentata (Blueprint) solo per il NSCLC/TPS. Negli altri tumori
+        // l'alternativa non e' preselezionata e non cita nessuna concordanza.
+        const doc = interchange.evidence === 'blueprint';
+        const altLabel = doc
+            ? `<strong>&#x2713; CLONE ALTERNATIVO IN-HOUSE: ${interchange.alternativeClone} (Ventana)</strong><br>
+                    <small style="color:#92400e;">Concordanza analitica ${interchange.concordance} vs ${interchange.originalClone} (Hirsch 2017, Tsao 2018 - Blueprint Studies).<br>
+                    <em>&#x26A0; ${interchange.alternativeClone} NON e' il companion diagnostic del trial. Concordanza analitica non equivale a intercambiabilita' regolatoria formale, ne' a equivalenza clinico-decisionale vicino ai cutoff.</em></small>`
+            : `<strong>&#x26A0; ALTERNATIVA IN-HOUSE NON VALIDATA: ${interchange.alternativeClone} (Ventana)</strong><br>
+                    <small style="color:#9b2c2c;">Non e' documentata alcuna concordanza analitica per questo tumore e per il metodo ${indication.method} (clone di riferimento ${interchange.originalClone}).<br>
+                    <em>&#x26A0; Utilizzabile solo con validazione interna documentata di ${interchange.alternativeClone} per questa indicazione e metodica, cutoff incluso. ${interchange.alternativeClone} NON e' il companion diagnostic del trial.</em></small>`;
         html = `<div class="clone-box interchange">
             <strong>&#x26A0;&#xFE0F; CLONE COMPANION DIAGNOSTIC: ${cloneForIndication}</strong>
             <p style="margin:10px 0;">Non disponibile in-house. Seleziona:</p>
             <div style="background:white;padding:15px;border-radius:5px;margin-top:10px;">
                 <label style="display:flex;align-items:flex-start;margin-bottom:12px;cursor:pointer;">
-                    <input type="radio" name="clone-choice" value="alternative" checked style="margin:4px 10px 0 0;">
-                    <span><strong>&#x2713; CLONE ALTERNATIVO IN-HOUSE: ${interchange.alternativeClone} (Ventana)</strong><br>
-                    <small style="color:#92400e;">Concordanza analitica ${interchange.concordance} vs ${interchange.originalClone} (Hirsch 2017, Tsao 2018 - Blueprint Studies).<br>
-                    <em>&#x26A0; ${interchange.alternativeClone} NON e' il companion diagnostic del trial. Concordanza analitica non equivale a intercambiabilita' regolatoria formale, ne' a equivalenza clinico-decisionale vicino ai cutoff.</em></small></span>
+                    <input type="radio" name="clone-choice" value="alternative"${doc ? ' checked' : ''} style="margin:4px 10px 0 0;">
+                    <span>${altLabel}</span>
                 </label>
                 <label style="display:flex;align-items:flex-start;cursor:pointer;">
-                    <input type="radio" name="clone-choice" value="service" style="margin:4px 10px 0 0;">
+                    <input type="radio" name="clone-choice" value="service"${doc ? '' : ' checked'} style="margin:4px 10px 0 0;">
                     <span><strong>&#x26A1; SERVICE ESTERNO: ${cloneForIndication}</strong><br>
                     <small style="color:#92400e;">Clone companion diagnostic originario - invio a laboratorio esterno</small></span>
                 </label>
@@ -598,12 +606,20 @@ function generateReport() {
             sB  = `NOTA TECNICA - CLONE ALTERNATIVO\n${'='.repeat(40)}\n`;
             sB += `Companion diagnostic del trial: ${interchange.originalClone}\n`;
             sB += `Clone utilizzato: ${interchange.alternativeClone} (Ventana) - su indicazione dell'oncologo curante\n\n`;
-            sB += `Riferimento: Blueprint PD-L1 IHC Comparison Studies\n`;
-            sB += `  Hirsch FR et al. J Thorac Oncol 2017;12(2):208-222\n`;
-            sB += `  Tsao MS et al. J Thorac Oncol 2018;13(9):1302-1311\n`;
-            sB += `  Concordanza analitica: ${interchange.concordance}\n\n`;
+            if (interchange.evidence === 'blueprint') {
+                sB += `Riferimento: Blueprint PD-L1 IHC Comparison Studies\n`;
+                sB += `  Hirsch FR et al. J Thorac Oncol 2017;12(2):208-222\n`;
+                sB += `  Tsao MS et al. J Thorac Oncol 2018;13(9):1302-1311\n`;
+                sB += `  Concordanza analitica: ${interchange.concordance}\n\n`;
+            } else {
+                sB += `STATO: ${interchange.alternativeClone} NON validato come sostituto di ${interchange.originalClone} per questa indicazione e metodica (${indication.method}) in questo strumento.\n`;
+                sB += `  Non e' documentata alcuna concordanza analitica per questa indicazione.\n`;
+                sB += `  Validazione interna documentata (riferimento procedura/data): [DA COMPILARE]\n\n`;
+            }
             sB += `LIMITI:\n`;
-            sB += `  - Concordanza analitica non equivale a intercambiabilita' regolatoria formale\n`;
+            sB += interchange.evidence === 'blueprint'
+                ? `  - Concordanza analitica non equivale a intercambiabilita' regolatoria formale\n`
+                : `  - Assenza di validazione documentata dallo strumento: l'uso richiede validazione interna\n`;
             sB += `  - Non garantisce equivalenza clinico-decisionale in ogni contesto\n`;
             sB += `  - Potenziale variabilita' rilevante vicino ai valori di cutoff\n\n`;
             sB += `────────────────────────────────────\n${labConfig.labName} - Anatomia Patologica`;
