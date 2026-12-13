@@ -2,11 +2,24 @@
 
 Le note delle versioni precedenti alla 3.5.0 stanno in `CHANGELOG_v3.4.7.md` e `BUGFIX_v2.4.md`.
 
-## 08/12/2026 — Intercambiabilità dei cloni per sede
+## Non rilasciato — SP263 solo nel polmone (13 dicembre 2026)
 
-- Tolta la concordanza unica «>90%» attribuita ai Blueprint per tutte le sedi: i due studi riguardano solo il polmone.
-- Evidenza per clone e sede (a video e in sezione B); gastrico, TNBC, cervicale (22C3) e uroteliale (28-8): «non stabilita»; uroteliale (22C3), esofago e melanoma: «limitata». SP263 preselezionato solo in polmone e testa-collo.
-- TNBC pembrolizumab: SP142 non è più proposto come alternativa a 22C3.
+- Fuori dal polmone l'alternativa SP263 non è più proposta, nemmeno come «non validata»: il clone companion si invia a Niguarda. Sostituisce la voce del 9 dicembre per questa parte.
+- TNBC pembrolizumab: la nota non propone più SP263 né SP142.
+
+## Non rilasciato — clone alternativo SP263: concordanza Blueprint solo per il NSCLC (9 dicembre 2026)
+
+- **Corretto**: l'alternativa in-house SP263 era proposta con «concordanza >90% (Hirsch 2017, Tsao 2018 – Blueprint)»
+  per sette tumori (NSCLC, HNSCC, uroteliale, gastrico, TNBC, cervicale, esofago sq.; per il 28-8 anche il melanoma).
+  Blueprint riguarda il polmone e il TPS: non copre il CPS né gli altri tumori.
+- Ora `checkInterchangeability` restituisce `evidence`: `blueprint` solo per il NSCLC; `non_validata` altrove, con
+  `concordance: null`. Nei casi `non_validata` l'interfaccia non preseleziona l'alternativa (resta preselezionato il service),
+  non cita nessuna concordanza e chiede validazione interna documentata; il referto (sezione B) riporta «NON validato» e
+  il campo `[DA COMPILARE]`. Per il NSCLC il comportamento è invariato.
+- Nota TNBC: rimosso «SP263 (TPS, ~90% concordanza vs CPS)», che confrontava due punteggi diversi.
+- **Non modificato, da decidere**: il limite del CPS (`maxForMethod`, 400) e la formula «può superare 100» seguono la v3.6.0;
+  il manuale del kit 22C3 potrebbe definire il punteggio massimo come 100. Serve la fonte.
+- Test: 911 pass (36 nuovi: evidenza per tumore, nota TNBC, interfaccia con jsdom).
 
 ## Non rilasciato — correzioni NSCLC (3 ottobre 2026)
 

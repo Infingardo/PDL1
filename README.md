@@ -47,16 +47,9 @@ Preconfigurato per **ASST Fatebenefratelli-Sacco — Anatomia Patologica**.
 
 ### Intercambiabilità cloni
 
-Valutata **per sede** (letture PubMed dell'08/12/2026, solo abstract, ricerca non sistematica). I riferimenti per voce sono in `engine.js` (`cloneInterchangeability`) e nella nota tecnica del referto.
+SP263 sostituisce 22C3 o 28-8 **solo nel polmone** (Blueprint: Hirsch FR et al. *J Thorac Oncol.* 2017;12(2):208–222; Tsao MS et al. *J Thorac Oncol.* 2018;13(9):1302–1311; TPS). In tutte le altre sedi lo strumento non propone alternative: il clone companion si invia a Niguarda.
 
-| Clone richiesto → SP263 | Supportata | Limitata (un solo studio) | Non stabilita |
-|---|---|---|---|
-| 22C3 (Dako) | NSCLC (studi Blueprint); HNSCC (studi piccoli) | uroteliale, esofageo sq. | gastrico (studi discordanti), TNBC (studio contrario), cervicale (studio non reperito) |
-| 28-8 (Dako) | NSCLC (studi Blueprint); HNSCC (un solo studio) | melanoma | uroteliale (studio non reperito) |
-
-Gli studi Blueprint (Hirsch 2017, Tsao 2018) riguardano solo il carcinoma polmonare. SP263 è preselezionato solo dove è «supportata»; altrove è preselezionato l'invio esterno, SP263 resta selezionabile e il referto lo dichiara.
-
-> **Nota critica.** La concordanza analitica non equivale a intercambiabilità regolatoria formale, né a equivalenza clinico-decisionale. La variabilità è potenzialmente rilevante vicino ai valori di cutoff. L'utilizzo di clone alternativo va documentato nel referto (sezione B).
+> **Nota critica.** La concordanza analitica non equivale a intercambiabilità regolatoria formale, né a equivalenza clinico-decisionale. La variabilità è potenzialmente rilevante vicino ai cutoff. L'uso del clone alternativo va documentato nel referto (sezione B).
 
 SP142 **non è intercambiabile** (concordanza 73–76%, kappa 0.39–0.55; sensibilità TC −16% rispetto ad altri cloni).
 
@@ -153,7 +146,7 @@ Tumore → Farmaco → Linea di trattamento. Ogni step filtra le opzioni success
 ### 2. Verifica clone
 Il tool classifica automaticamente:
 - **In-house** → procedere
-- **Alternativa in-house** → warning con concordanza e limiti; scelta esplicita richiesta
+- **Alternativa in-house** → warning con concordanza e limiti (solo NSCLC); negli altri tumori stato «NON validata», service preselezionato; scelta esplicita richiesta
 - **Service esterno obbligatorio** → nessuna alternativa validata disponibile
 
 ### 3. Contesto clinico (quando presente)
@@ -179,7 +172,7 @@ Il referto è diviso in tre blocchi separati e copiabili indipendentemente:
 | Blocco | Contenuto | Destinazione |
 |--------|-----------|--------------|
 | **A — Referto Clinico** | Clone, metodo, risultato, cutoff, interpretazione tecnica, nota competenza oncologo | Cartella clinica / LIS |
-| **B — Nota Tecnica Clone** | Solo se clone alternativo: companion diagnostic originario, concordanza, limiti, riferimenti Blueprint | Documentazione interna |
+| **B — Nota Tecnica Clone** | Solo se clone alternativo: companion diagnostic originario, concordanza e riferimenti Blueprint (solo NSCLC), limiti | Documentazione interna |
 | **C — Note Clinico-Regolatorie** | Trial, evidenza, stato regolatorio, note guideline, contesto clinico verificato | Uso interno |
 
 **Linguaggio di output deliberato.** Il referto usa "risultato superiore/inferiore al cutoff" e non "paziente eleggibile/non eleggibile". L'eleggibilità terapeutica dipende da fattori che esulano dalla IHC.

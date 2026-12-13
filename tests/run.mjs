@@ -7,6 +7,7 @@
 // compare, o un referto senza il numero. Questi test guardano il database riga per riga.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { JSDOM } from 'jsdom';
 const require = createRequire(import.meta.url);
 const E = require('../engine.js');
 const { clinicalDatabase, cloneInterchangeability, labConfig, METHOD_LABELS,
@@ -119,17 +120,6 @@ section('intercambiabilità dei cloni');
     info.tumors.forEach(t =>
       check(`${clone}: il tumore "${t}" esiste nel database`, !!clinicalDatabase[t]));
   });
-  // evidenza per sede: SPEC = letture PubMed dell'08/12/2026
-  const stato = (c, t) => (checkInterchangeability(c, t) || {}).stato;
-  eq('22C3: nsclc e hnscc supportata; uc ed escc limitata', ['nsclc','hnscc','uc','escc'].map(t => stato('22C3', t)).join(), 'supportata,supportata,limitata,limitata');
-  eq('22C3 non stabilita: gastric, tnbc, cervical', ['gastric','tnbc','cervical'].map(t => stato('22C3', t)).join(), 'non_stabilita,non_stabilita,non_stabilita');
-  eq('28-8: nsclc, hnscc, uc, melanoma', ['nsclc','hnscc','uc','melanoma'].map(t => stato('28-8', t)).join(), 'supportata,supportata,non_stabilita,limitata');
-  Object.entries(cloneInterchangeability).forEach(([clone, info]) => Object.entries(info.evidenze).forEach(([t, ev]) => {
-    check(`${clone}/${t}: Blueprint citato solo per il polmone`, t === 'nsclc' || !/Hirsch|Tsao|Blueprint/.test(ev.testo + ev.fonti.join()));
-    check(`${clone}/${t}: se supportata ha una fonte con doi`, ev.stato === 'non_stabilita' || (ev.fonti.length > 0 && ev.fonti.every(f => /doi:10\./.test(f))));
-  }));
-  const note = JSON.stringify(clinicalDatabase) + JSON.stringify(cloneInterchangeability);
-  check('nessuna nota propone SP142 come alternativa', !/usa SP142|oppure SP142/.test(note));
   // il TAP non è intercambiabile: è una misura diversa, non un altro clone
   const tap = TUTTE.filter(x => x.ind.method === 'TAP');
   check('esistono indicazioni con metodo TAP', tap.length >= 2, String(tap.length));
@@ -352,39 +342,35 @@ section('governance: una sola data di verifica');
   check('la pagina usa la costante', html.includes('LAST_VERIFIED_IT'));
 }
 
-section('clone alternativo: pagina e nota tecnica');
+section('intercambiabilità: SP263 solo nel polmone, il resto a Niguarda');
 {
-  const { JSDOM } = require('jsdom');
+  // SPEC (regola del laboratorio, 13/12/2026)
+  for (const clone of ['22C3', '28-8']) {
+    check(`${clone} › nsclc: alternativa SP263`, checkInterchangeability(`${clone} (Dako)`, 'nsclc')?.alternativeClone === 'SP263');
+    Object.keys(clinicalDatabase).filter(t => t !== 'nsclc').forEach(t =>
+      eq(`${clone} › ${t}: nessuna alternativa`, checkInterchangeability(`${clone} (Dako)`, t), null));
+  }
+  eq('laboratorio di invio', labConfig.serviceLab, 'Niguarda');
+  check('TNBC: la nota manda a Niguarda', /inviare a Niguarda/.test(JSON.stringify(clinicalDatabase.tnbc)));
+
+  // l'interfaccia: fuori dal polmone non c'è scelta, solo invio
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const eng  = fs.readFileSync(new URL('../engine.js',  import.meta.url), 'utf8');
-  const prova = (tumor, drug, line) => {
-    const dom = new JSDOM(html.replace(/<script src="engine\.js[^>]*><\/script>/, () => `<script>${eng}</script>`),
-      { runScripts: 'dangerously' });
-    const w = dom.window, d = w.document, avvisi = [];
-    w.alert = m => avvisi.push(m); w.HTMLElement.prototype.scrollIntoView = () => {};
-    w.populateTumors();   // DOMContentLoaded è asincrono: qui il test è sincrono
-    const scegli = (id, v) => { const el = d.getElementById(id); el.value = v; el.dispatchEvent(new w.Event('change')); };
-    scegli('tumor', tumor); scegli('drug', drug); scegli('line', line);
-    const scelto = () => d.querySelector('input[name="clone-choice"]:checked')?.value;
-    const iniziale = scelto();
-    d.querySelector('input[name="clone-choice"][value="alternative"]').checked = true;
-    d.querySelectorAll('input[type="number"]').forEach(i => { if (/^score/.test(i.id)) i.value = '20'; });
-    d.querySelectorAll('select').forEach(s => { if (!['tumor','drug','line'].includes(s.id) && !s.value && s.options.length > 1) s.value = s.options[1].value; });
-    d.querySelectorAll('input[type="checkbox"][id^="ctx"]').forEach(c => { c.checked = true; });
-    w.generateReport();
-    return { iniziale, testo: d.getElementById('referto-container').textContent, avvisi };
+  const dom = new JSDOM(html, { runScripts: 'dangerously', resources: 'usable', url: new URL('../index.html', import.meta.url).href });
+  await new Promise(r => setTimeout(r, 800));
+  const w = dom.window, d = w.document;
+  const scegli = (t, dr, l) => {
+    [['tumor', t], ['drug', dr], ['line', l]].forEach(([id, v]) => { const el = d.getElementById(id); el.value = v; el.dispatchEvent(new w.Event('change')); });
+    const box = d.querySelector('.clone-box');
+    return { box: box ? box.innerHTML : '',
+             alt: d.querySelector('input[name=clone-choice][value=alternative]') };
   };
-  const t = prova('tnbc', 'pembrolizumab', 'first-combo');
-  eq('TNBC: invio esterno preselezionato', t.iniziale, 'service');
-  check('TNBC con SP263: nota tecnica dichiara intercambiabilità non stabilita, cita Noske, non i Blueprint',
-    /INTERCAMBIABILITA' NON STABILITA IN QUESTA SEDE\n22C3 vs SP263/.test(t.testo) && /Noske 2021/.test(t.testo) && !/Hirsch FR|Tsao 2018/.test(t.testo), t.avvisi.join(' | '));
-  const u = prova('escc', Object.keys(clinicalDatabase.escc.drugs).find(k => /22C3/.test(clinicalDatabase.escc.drugs[k].clone)), 'first-combo');
-  eq('esofago (studio singolo): invio esterno preselezionato', u.iniziale, 'service');
-  check('esofago con SP263: la nota tecnica dichiara evidenza limitata', /EVIDENZA LIMITATA A UN SOLO STUDIO IN QUESTA SEDE\n22C3 vs SP263/.test(u.testo), u.avvisi.join(' | '));
-  const n = prova('nsclc', 'pembrolizumab', 'first-mono');
-  eq('NSCLC: SP263 preselezionato', n.iniziale, 'alternative');
-  check('NSCLC: nota tecnica con i Blueprint e senza avviso di non stabilita',
-    /Riferimenti:\n  Hirsch 2017/.test(n.testo) && !/NON STABILITA IN QUESTA SEDE\n22C3/.test(n.testo), n.avvisi.join(' | '));
+  const hn = scegli('hnscc', 'pembrolizumab', 'first-mono');
+  check('HNSCC: nessuna alternativa SP263 selezionabile', !hn.alt);
+  check('HNSCC: invio a Niguarda', /SERVICE ESTERNO OBBLIGATORIO: 22C3 \(Dako\) \(Niguarda\)/.test(hn.box));
+  const ns = scegli('nsclc', 'pembrolizumab', 'first-mono');
+  check('NSCLC (TPS): l\'alternativa SP263 resta preselezionata (invariato)', ns.alt && ns.alt.checked);
+  check('NSCLC (TPS): la citazione Blueprint resta', /Hirsch 2017, Tsao 2018/.test(ns.box));
+  dom.window.close();
 }
 
 console.log(`\n${fail === 0 ? 'OK' : 'FALLITO'} — ${pass} pass, ${fail} fail`);
