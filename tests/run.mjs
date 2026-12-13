@@ -342,28 +342,18 @@ section('governance: una sola data di verifica');
   check('la pagina usa la costante', html.includes('LAST_VERIFIED_IT'));
 }
 
-section('intercambiabilità: la concordanza Blueprint vale solo per il NSCLC (TPS)');
+section('intercambiabilità: SP263 solo nel polmone, il resto a Niguarda');
 {
-  // Blueprint (Hirsch 2017, Tsao 2018) e' sul polmone e misura il TPS: non copre il CPS
-  // ne' gli altri tumori. Fuori dal NSCLC l'alternativa e' "non_validata".
-  Object.entries(cloneInterchangeability).forEach(([clone, info]) => {
-    check(`${clone}: blueprintTumors è un sottoinsieme di tumors`,
-      (info.blueprintTumors || []).every(t => info.tumors.includes(t)));
-    eq(`${clone}: la concordanza documentata vale solo per il NSCLC`,
-      (info.blueprintTumors || []).join(','), 'nsclc');
-    info.tumors.forEach(t => {
-      const r = checkInterchangeability(`${clone} (Dako)`, t);
-      eq(`${clone} › ${t}: evidenza`, r && r.evidence, t === 'nsclc' ? 'blueprint' : 'non_validata');
-      if (t === 'nsclc') eq(`${clone} › ${t}: concordanza citata`, r.concordance, info.concordance);
-      else eq(`${clone} › ${t}: nessuna concordanza citata`, r.concordance, null);
-    });
-  });
-  eq('22C3 › HNSCC (CPS): non validata', checkInterchangeability('22C3 (Dako)', 'hnscc').evidence, 'non_validata');
-  const tnbc = JSON.stringify(clinicalDatabase.tnbc);
-  check('TNBC: nessun «~90% concordanza vs CPS» (TPS e CPS sono punteggi diversi)', !/90% concordanza vs CPS/.test(tnbc));
-  check('TNBC: la nota dichiara il TPS non validato come sostituto del CPS', /non validato come sostituto/.test(tnbc));
+  // SPEC (regola del laboratorio, 13/12/2026)
+  for (const clone of ['22C3', '28-8']) {
+    check(`${clone} › nsclc: alternativa SP263`, checkInterchangeability(`${clone} (Dako)`, 'nsclc')?.alternativeClone === 'SP263');
+    Object.keys(clinicalDatabase).filter(t => t !== 'nsclc').forEach(t =>
+      eq(`${clone} › ${t}: nessuna alternativa`, checkInterchangeability(`${clone} (Dako)`, t), null));
+  }
+  eq('laboratorio di invio', labConfig.serviceLab, 'Niguarda');
+  check('TNBC: la nota manda a Niguarda', /inviare a Niguarda/.test(JSON.stringify(clinicalDatabase.tnbc)));
 
-  // l'interfaccia: alternativa preselezionata solo con evidenza Blueprint
+  // l'interfaccia: fuori dal polmone non c'è scelta, solo invio
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const dom = new JSDOM(html, { runScripts: 'dangerously', resources: 'usable', url: new URL('../index.html', import.meta.url).href });
   await new Promise(r => setTimeout(r, 800));
@@ -372,19 +362,14 @@ section('intercambiabilità: la concordanza Blueprint vale solo per il NSCLC (TP
     [['tumor', t], ['drug', dr], ['line', l]].forEach(([id, v]) => { const el = d.getElementById(id); el.value = v; el.dispatchEvent(new w.Event('change')); });
     const box = d.querySelector('.clone-box');
     return { box: box ? box.innerHTML : '',
-             alt: d.querySelector('input[name=clone-choice][value=alternative]'),
-             svc: d.querySelector('input[name=clone-choice][value=service]') };
+             alt: d.querySelector('input[name=clone-choice][value=alternative]') };
   };
   const hn = scegli('hnscc', 'pembrolizumab', 'first-mono');
-  check('HNSCC (CPS): l\'alternativa SP263 NON è preselezionata', hn.alt && !hn.alt.checked);
-  check('HNSCC (CPS): il service 22C3 è preselezionato', hn.svc && hn.svc.checked);
-  check('HNSCC (CPS): nessuna citazione Blueprint né concordanza', !/Hirsch|Tsao|Blueprint|&gt;90%|>90%/.test(hn.box));
-  check('HNSCC (CPS): avviso «NON VALIDATA» con richiesta di validazione interna', /NON VALIDATA/.test(hn.box) && /validazione interna documentata/.test(hn.box) && /Non e' documentata alcuna concordanza analitica per questo tumore/.test(hn.box));
+  check('HNSCC: nessuna alternativa SP263 selezionabile', !hn.alt);
+  check('HNSCC: invio a Niguarda', /SERVICE ESTERNO OBBLIGATORIO: 22C3 \(Dako\) \(Niguarda\)/.test(hn.box));
   const ns = scegli('nsclc', 'pembrolizumab', 'first-mono');
   check('NSCLC (TPS): l\'alternativa SP263 resta preselezionata (invariato)', ns.alt && ns.alt.checked);
   check('NSCLC (TPS): la citazione Blueprint resta', /Hirsch 2017, Tsao 2018/.test(ns.box));
-  // la nota tecnica del referto distingue i due casi
-  check('referto, sezione B: ramo Blueprint e ramo «NON validato» presenti', /interchange\.evidence === 'blueprint'/.test(html) && /NON validato come sostituto/.test(html) && /\[DA COMPILARE\]/.test(html) && /Assenza di validazione documentata dallo strumento/.test(html));
   dom.window.close();
 }
 

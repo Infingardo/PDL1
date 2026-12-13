@@ -2,6 +2,11 @@
 
 Le note delle versioni precedenti alla 3.5.0 stanno in `CHANGELOG_v3.4.7.md` e `BUGFIX_v2.4.md`.
 
+## Non rilasciato — SP263 solo nel polmone (13 dicembre 2026)
+
+- Fuori dal polmone l'alternativa SP263 non è più proposta, nemmeno come «non validata»: il clone companion si invia a Niguarda. Sostituisce la voce del 9 dicembre per questa parte.
+- TNBC pembrolizumab: la nota non propone più SP263 né SP142.
+
 ## Non rilasciato — clone alternativo SP263: concordanza Blueprint solo per il NSCLC (9 dicembre 2026)
 
 - **Corretto**: l'alternativa in-house SP263 era proposta con «concordanza >90% (Hirsch 2017, Tsao 2018 – Blueprint)»

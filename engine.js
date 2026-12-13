@@ -35,7 +35,8 @@ function isValidScoreValue(value, max) {
 const labConfig = {
     inHouseClones: ['SP142', 'SP263'],
     serviceClones: ['22C3', '28-8', '73-10'],
-    labName: 'ASST Fatebenefratelli-Sacco'
+    labName: 'ASST Fatebenefratelli-Sacco',
+    serviceLab: 'Niguarda'
 };
 
 // Etichette dei metodi di score. Il TAP (tumour area positivity) e' entrato nella
@@ -49,21 +50,16 @@ const METHOD_LABELS = {
     'Non richiesto': 'Non richiesto'
 };
 
-// `tumors`: tumori per cui lo strumento propone l'alternativa in-house.
-// `blueprintTumors`: il sottoinsieme in cui la concordanza analitica e' documentata dai
-// Blueprint PD-L1 IHC Comparison Studies (Hirsch 2017, Tsao 2018). Quegli studi sono
-// sul polmone e misurano il TPS sulle cellule tumorali: non coprono il CPS ne' gli altri
-// tumori. Per gli altri tumori in `tumors` l'alternativa resta disponibile ma e' marcata
-// "non_validata": nessuna concordanza citata, non preselezionata, richiede validazione
-// interna documentata.
+// Regola del laboratorio (13/12/2026): SP263 al posto di 22C3 o 28-8 SOLO nel polmone (Blueprint:
+// Hirsch 2017, Tsao 2018, TPS). In tutte le altre sedi il clone companion si invia a `labConfig.serviceLab`.
 const cloneInterchangeability = {
-    '22C3': { alternative: 'SP263', concordance: '>90%', tumors: ['nsclc','hnscc','uc','gastric','tnbc','cervical','escc'], blueprintTumors: ['nsclc'], note: 'SP263 nativo TPS; se preferisci IC usa SP142' },
-    '28-8': { alternative: 'SP263', concordance: '>90%', tumors: ['nsclc','hnscc','uc','melanoma'], blueprintTumors: ['nsclc'] }
+    '22C3': { alternative: 'SP263', concordance: '>90%', tumors: ['nsclc'], note: 'SP142 non è intercambiabile' },
+    '28-8': { alternative: 'SP263', concordance: '>90%', tumors: ['nsclc'] }
 };
 
 // ============================
 // DATABASE v3.5.0 — verifica puntuale più recente 27/08/2026 (vedi log versioni nel disclaimer)
-// TNBC pembrolizumab: chiarito SP263 (TPS) vs SP142 (IC) come alternative a 22C3
+// TNBC pembrolizumab: nessuna alternativa in sede a 22C3 (SP263 solo nel polmone; SP142 non intercambiabile)
 // Fonte: EPAR EMA (preferenziale), FDA, NCCN/ESMO (supportivi)
 // ============================
 const clinicalDatabase = {
@@ -593,7 +589,7 @@ const clinicalDatabase = {
                         cutoff: 10, 
                         notes: 'CPS >=10; malattia localmente avanzata o metastatica', 
                         trial: 'KEYNOTE-355',
-                        guidelineNote: 'Standard EMA: CPS con 22C3. Nel tuo lab, se non hai 22C3, hai due alternative Ventana: SP263 (TPS: punteggio diverso dal CPS, non validato come sostituto) oppure SP142 (IC, metodo nativo). Scegli quale usare di routine in base a quello che l\'oncologo preferisce (TPS vs IC).'
+                        guidelineNote: 'Standard EMA: CPS con 22C3, non disponibile in sede: inviare a Niguarda. SP263 e SP142 non lo sostituiscono.'
                     },
                     'neoadjuvant': { name: 'Neoadiuvante + chemio', method: 'Non richiesto', cutoff: 0, notes: 'PD-L1 agnostico; alto rischio', trial: 'KEYNOTE-522' }
                 }
@@ -935,10 +931,7 @@ function checkInterchangeability(cloneStr, tumor) {
     const info = cloneInterchangeability[name];
     if (!info.alternative || !info.tumors.includes(tumor)) return null;
     if (!labConfig.inHouseClones.includes(info.alternative)) return null;
-    const documentata = (info.blueprintTumors || []).includes(tumor);
-    return { originalClone: name, alternativeClone: info.alternative,
-             concordance: documentata ? info.concordance : null,
-             evidence: documentata ? 'blueprint' : 'non_validata' };
+    return { originalClone: name, alternativeClone: info.alternative, concordance: info.concordance };
 }
 
 const API = { labConfig, METHOD_LABELS, cloneInterchangeability, clinicalDatabase,
